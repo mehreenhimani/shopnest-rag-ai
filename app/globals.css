@@ -108,3 +108,22 @@ footer{color:var(--muted);text-align:center;padding:10px 0 0;font-size:14px}
   .panel{padding:19px}
 }
 @media(max-width:520px){.docGrid,.metricGrid,.statGrid{grid-template-columns:1fr}}
+.modePicker{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.modeBtn{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;cursor:pointer;font:inherit}
+.modeBtn b{display:block;color:var(--ink)}
+.modeBtn span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block;margin-top:3px}
+.modeBtn:hover{border-color:var(--emerald2)}
+.modeBtn.active{border-color:var(--emerald);background:var(--mint);box-shadow:0 4px 14px rgba(11,107,79,.16)}
+.scoreGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.scoreGrid div{background:var(--mint);border-radius:10px;padding:7px 9px}
+.scoreGrid span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.scoreGrid b{font-size:16px;color:var(--emerald)}
+.scoreGrid small{display:block;color:var(--muted);font-size:12px}
+.finalScore{font-weight:800;color:var(--emerald);font-size:17px}
+.breakdown{font-size:12.5px;color:var(--muted);margin:5px 0 0}
+.activeRow td{background:#f2faf4}
+.compareChart{margin:16px 0;display:grid;gap:12px}
+.compareRow{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:14px;align-items:end}
+.compareRow>span{font-weight:800}
+.compareBar small{color:var(--muted);font-weight:700}
+@media(max-width:860px){.modePicker{grid-template-columns:1fr 1fr}.scoreGrid{grid-template-columns:1fr 1fr}.compareRow{grid-template-columns:1fr}}
