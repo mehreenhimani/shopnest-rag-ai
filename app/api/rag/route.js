@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SAMPLE_DOCS, EVAL_CASES, chunkCorpus, answerQuery, runEval, REFUSAL_THRESHOLD } from "../../../lib/rag";
+import { SAMPLE_DOCS, EVAL_CASES, chunkCorpus, answerQuery, runEvalComparison, REFUSAL_THRESHOLD, RETRIEVAL_MODES, RETRIEVAL_MODE_LABELS, DEFAULT_RETRIEVAL_MODE, HEURISTIC_RERANKER_LABEL, normaliseMode } from "../../../lib/rag";
 
 export const runtime = "nodejs";
 
@@ -19,6 +19,9 @@ export async function GET() {
     mode: process.env.EMBEDDING_API_KEY || process.env.OPENAI_API_KEY ? "real-embedding (env key)" : "mock-hash embeddings (labelled, no key)",
     generator: process.env.ANTHROPIC_API_KEY ? "Claude (env key)" : "extractive-mock (no LLM key)",
     sampleDocs: SAMPLE_DOCS, evalCases: EVAL_CASES.length, refusalThreshold: REFUSAL_THRESHOLD,
+    retrievalModes: RETRIEVAL_MODES.map((m) => ({ mode: m, label: RETRIEVAL_MODE_LABELS[m] })),
+    defaultMode: DEFAULT_RETRIEVAL_MODE,
+    reranker: process.env.RERANK_API_KEY ? "real rerank API (env key)" : HEURISTIC_RERANKER_LABEL,
   });
 }
 
@@ -32,7 +35,7 @@ export async function POST(req) {
         totalChars: docs.reduce((a, d) => a + d.text.length, 0) });
     }
     if (body.action === "eval") {
-      return NextResponse.json(await runEval({ docs, topK: Math.min(8, Math.max(1, body.topK || 4)) }));
+      return NextResponse.json(await runEvalComparison({ docs, topK: Math.min(8, Math.max(1, body.topK || 4)) }));
     }
     // default: query
     const question = String(body.question || "").trim().slice(0, 500);
@@ -41,6 +44,7 @@ export async function POST(req) {
       question, docs,
       topK: Math.min(8, Math.max(1, body.topK || 4)),
       threshold: typeof body.threshold === "number" ? Math.min(0.9, Math.max(0, body.threshold)) : REFUSAL_THRESHOLD,
+      mode: normaliseMode(body.mode),
     }));
   } catch (e) {
     return NextResponse.json({ error: `Something went wrong: ${e.message}` }, { status: 500 });
